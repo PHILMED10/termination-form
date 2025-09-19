@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+      body {
+        background: #f7fafc;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: #333;
+      }
+      .container-box {
+        background: #ffffff;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 25px;
+        box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.05);
+      }
+      .section-title {
+        font-size: 1.25rem;
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 15px;
+      }
+      .btn-add {
+        background: #007bff;
+        color: #fff;
+        border: none;
+        font-weight: 600;
+      }
+      .btn-submit {
+        background: #198754;
+        color: #fff;
+        border: none;
+        font-weight: 600;
+      }
+      table thead {
+        background: #e9ecef;
+      }
+      table thead th {
+        font-weight: bold;
+        color: #000;
+      }
+      @media (max-width: 768px) {
+        .row > div {
+          margin-bottom: 15px;
+        }
+        .table-responsive {
+          overflow-x: auto;
+        }
+      }
+      .muted-note { color: #6c757d; font-size: .9rem; margin-top: 6px; }
+
+      /* PIN Gate */
+      #pinGate {
+        position: fixed;
+        top:0; left:0; width:100%; height:100%;
+        background:#f7fafc;
+        display:flex;
+        flex-direction:column;
+        justify-content:center;
+        align-items:center;
+        z-index: 9999;
+      }
+    </style>
+    <title>Price Adjustment Form</title>
+  </head>
+  <body>
+    <!-- 🔒 PIN ENTRY SCREEN -->
+    <div id="pinGate">
+      <div class="container-box text-center" style="max-width:350px;">
+        <img src="https://raw.githubusercontent.com/rucomrada/topscoreconsultants.github.io/refs/heads/main/assets/images/PHILMEDLTD.png" width="60" class="mb-3">
+        <h5 class="fw-bold mb-3">Enter Access PIN</h5>
+        <input type="password" id="accessPin" class="form-control mb-3 text-center" placeholder="Enter PIN">
+        <button class="btn btn-primary w-100" onclick="checkPin()">Unlock</button>
+        <div id="pinError" class="text-danger mt-2" style="display:none;">Incorrect PIN. Try again.</div>
+      </div>
+    </div>
+
+    <!-- 🔓 MAIN FORM CONTENT (hidden until PIN is correct) -->
+    <div id="mainForm" style="display:none;">
+    <div class="container my-4">
+      <div class="text-center mb-4">
+        <img src="https://raw.githubusercontent.com/rucomrada/topscoreconsultants.github.io/refs/heads/main/assets/images/PHILMEDLTD.png" alt="Logo" width="60" class="mb-2">
+        <h3 class="fw-bold">PHILMED LIMITED PRICES</h3>
+      </div>
+
+      <!-- Customer Details -->
+      <div class="container-box">
+        <div class="section-title">Customer</div>
+        <div class="row g-2">
+          <div class="col-md-6 col-12">
+            <input type="text" id="customerSearch" class="form-control" placeholder="Search customer..." list="customerList" autocomplete="off" oninput="fillCustomerDetails()">
+            <datalist id="customerList"></datalist>
+            <div id="customerNote" class="muted-note" style="display:none;">No customers found — add customers in the <strong>CUSTOMERS</strong> sheet.</div>
+          </div>
+          <div class="col-md-6 col-12">
+            <input type="text" id="customerNo" class="form-control" placeholder="Customer No" readonly />
+          </div>
+        </div>
+      </div>
+
+      <!-- Staff Details -->
+      <div class="container-box">
+        <div class="section-title">Staff Details</div>
+        <div class="row g-2">
+          <div class="col-md-3 col-12">
+            <input type="text" id="staffSearch" class="form-control" placeholder="Search name..." list="staffList" oninput="fillStaffDetails()" autocomplete="off">
+            <datalist id="staffList"></datalist>
+            <div id="staffNote" class="muted-note" style="display:none;">No staff found — add users in the <strong>USERS</strong> sheet.</div>
+          </div>
+          <div class="col-md-3 col-12">
+            <input type="text" id="role" class="form-control" placeholder="Role" readonly />
+          </div>
+          <div class="col-md-3 col-12">
+            <input type="text" id="phone" class="form-control" placeholder="Phone" readonly />
+          </div>
+          <div class="col-md-3 col-12">
+            <input type="text" id="branch" class="form-control" placeholder="Branch" readonly />
+          </div>
+        </div>
+      </div>
+
+      <!-- Product Adjustments -->
+      <div class="container-box">
+        <div class="section-title">Add Product Adjustments</div>
+        <div class="row g-2 mb-3">
+          <div class="col-md-3 col-12">
+            <input type="text" id="productSearch" class="form-control" placeholder="Search product..." list="productList" autocomplete="off" />
+            <datalist id="productList"></datalist>
+            <div id="productNote" class="muted-note" style="display:none;">No products found — add products in the <strong>PRODUCT LIST</strong> sheet.</div>
+          </div>
+          <div class="col-md-2 col-12">
+            <input type="text" id="adjustTo" class="form-control" placeholder="Adjust To" />
+          </div>
+          <div class="col-md-2 col-6">
+            <input type="number" id="quantity" class="form-control" placeholder="Quantity" />
+          </div>
+          <div class="col-md-2 col-6">
+            <select id="unit" class="form-select">
+              <option value="Whl">Whl</option>
+              <option value="Pcs">Pcs</option>
+            </select>
+          </div>
+          <div class="col-md-3 col-12">
+            <input type="text" id="comments" class="form-control" placeholder="Comments" />
+          </div>
+        </div>
+        <button class="btn btn-add w-100" type="button" id="addItemBtn">+ Add Item</button>
+      </div>
+
+      <!-- Items to Submit -->
+      <div class="container-box">
+        <div class="section-title">Items to Submit</div>
+        <div class="table-responsive">
+          <table class="table table-bordered align-middle text-center" id="itemsTable">
+            <thead class="table-light">
+              <tr>
+                <th>Product</th>
+                <th>Adjust To</th>
+                <th>Quantity</th>
+                <th>Comments</th>
+                <th>Remove</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <label class="fw-semibold mt-3">Overall Comment</label>
+        <textarea class="form-control mb-3" id="overallComment" rows="2"></textarea>
+
+        <button id="submitBtn" type="button" class="btn btn-submit w-100">Submit All</button>
+      </div>
+    </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div class="modal fade" id="errorModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-danger">
+          <div class="modal-header bg-danger text-white">
+            <h5 class="modal-title">Validation Error</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body" id="errorModalMsg"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const ACCESS_PIN = "Philmed@2025"; // ✅ Change this PIN as you wish
+
+      function checkPin() {
+        const entered = document.getElementById('accessPin').value.trim();
+        if (entered === ACCESS_PIN) {
+          document.getElementById('pinGate').style.display = 'none';
+          document.getElementById('mainForm').style.display = 'block';
+        } else {
+          document.getElementById('pinError').style.display = 'block';
+        }
+      }
+
+      let staffData = [], productData = [], customerData = [], items = [];
+
+      function populateDatalist(datalistId, arr) {
+        const list = document.getElementById(datalistId);
+        list.innerHTML = '';
+        arr.forEach(v => { if (v) list.appendChild(new Option(v.name || v)); });
+      }
+
+      function showNote(id, show) {
+        document.getElementById(id).style.display = show ? 'block' : 'none';
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        google.script.run.withSuccessHandler(data => {
+          staffData = Array.isArray(data) ? data : [];
+          populateDatalist('staffList', staffData);
+          showNote('staffNote', staffData.length === 0);
+        }).getStaffList();
+
+        google.script.run.withSuccessHandler(data => {
+          productData = Array.isArray(data) ? data : [];
+          populateDatalist('productList', productData);
+          showNote('productNote', productData.length === 0);
+        }).getProductList();
+
+        google.script.run.withSuccessHandler(data => {
+          customerData = Array.isArray(data) ? data : [];
+          populateDatalist('customerList', customerData);
+          showNote('customerNote', customerData.length === 0);
+        }).getCustomerListWithNumbers();
+
+        document.getElementById('addItemBtn').addEventListener('click', addItem);
+        document.getElementById('submitBtn').addEventListener('click', submitAll);
+      });
+
+      function fillStaffDetails() {
+        const name = document.getElementById('staffSearch').value.trim();
+        const s = staffData.find(st => st.name === name);
+        document.getElementById('role').value = s?.role || '';
+        document.getElementById('phone').value = s?.phone || '';
+        document.getElementById('branch').value = s?.branch || '';
+      }
+
+      function fillCustomerDetails() {
+        const name = document.getElementById('customerSearch').value.trim();
+        const c = customerData.find(cust => cust.name.toLowerCase() === name.toLowerCase());
+        document.getElementById('customerNo').value = c?.number || '';
+      }
+
+      function addItem() {
+        const product = document.getElementById('productSearch').value.trim();
+        const adjustTo = document.getElementById('adjustTo').value.trim();
+        const quantity = document.getElementById('quantity').value.trim();
+        const unit = document.getElementById('unit').value;
+        const comments = document.getElementById('comments').value.trim();
+
+        if (!product || adjustTo === '' || !quantity || Number(quantity) <= 0) { alert('Complete product info'); return; }
+
+        items.push({ product, adjustTo, quantity: quantity+' '+unit, comments });
+        renderItems();
+        document.getElementById('productSearch').value = '';
+        document.getElementById('adjustTo').value = '';
+        document.getElementById('quantity').value = '';
+        document.getElementById('comments').value = '';
+      }
+
+      function renderItems() {
+        const tbody = document.querySelector('#itemsTable tbody');
+        tbody.innerHTML = '';
+        if (!items.length) { tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No items in cart</td></tr>'; return; }
+        items.forEach((it,i)=>{
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td><strong>${escapeHtml(it.product)}</strong></td><td>${escapeHtml(it.adjustTo)}</td><td>${escapeHtml(it.quantity)}</td><td>${escapeHtml(it.comments)}</td><td><button class="btn btn-sm btn-danger" data-idx="${i}">Remove</button></td>`;
+          tbody.appendChild(tr);
+        });
+        tbody.querySelectorAll('button[data-idx]').forEach(btn=>{
+          btn.addEventListener('click', e=>{items.splice(Number(e.currentTarget.dataset.idx),1); renderItems();});
+        });
+      }
+
+      function escapeHtml(s) { return s==null?'':String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;"); }
+
+      function submitAll(e) {
+        e?.preventDefault();
+        const btn = document.getElementById('submitBtn');
+        if (btn.disabled) return;
+
+        btn.disabled = true;
+        btn.textContent = 'Submitting...';
+
+        const customer = document.getElementById('customerSearch').value.trim();
+        const customerNo = document.getElementById('customerNo').value.trim();
+        const name = document.getElementById('staffSearch').value.trim();
+        const role = document.getElementById('role').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const branch = document.getElementById('branch').value.trim();
+        const overallComment = document.getElementById('overallComment').value.trim();
+
+        if (!staffData || !staffData.length) {
+          alert('Staff list is not loaded. Please refresh the page.');
+          btn.disabled = false;
+          btn.textContent = 'Submit All';
+          return;
+        }
+
+        const validStaff = staffData.some(st => st.name.toLowerCase() === name.toLowerCase());
+        if (!validStaff) {
+          showErrorModal('This staff name is not registered. Please select a valid name from the list.');
+          btn.disabled = false;
+          btn.textContent = 'Submit All';
+          return;
+        }
+
+        if (!customer || !name || !items.length) {
+          alert('Complete all fields');
+          btn.disabled = false;
+          btn.textContent = 'Submit All';
+          return;
+        }
+
+        google.script.run.withSuccessHandler(msg => {
+          alert(msg || 'Submitted successfully');
+          document.getElementById('customerSearch').value = '';
+          document.getElementById('customerNo').value = '';
+          document.getElementById('staffSearch').value = '';
+          document.getElementById('role').value = '';
+          document.getElementById('phone').value = '';
+          document.getElementById('branch').value = '';
+          document.getElementById('overallComment').value = '';
+          items = [];
+          renderItems();
+          btn.disabled = false;
+          btn.textContent = 'Submit All';
+        }).withFailureHandler(err => {
+          alert('Submit failed: ' + (err?.message || JSON.stringify(err)));
+          btn.disabled = false;
+          btn.textContent = 'Submit All';
+        }).submitPriceAdjustments({
+          customer, customerNo, name, role, phone, branch, overallComment,
+          items: items.map(it => ({
+            product: it.product,
+            adjustTo: it.adjustTo,
+            quantity: it.quantity,
+            comments: it.comments
+          }))
+        });
+      }
+
+      function showErrorModal(message){
+        document.getElementById('errorModalMsg').textContent = message;
+        new bootstrap.Modal(document.getElementById('errorModal')).show();
+      }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
